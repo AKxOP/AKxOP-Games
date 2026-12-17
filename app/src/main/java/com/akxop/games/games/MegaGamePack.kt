@@ -271,18 +271,3 @@ class PrinceOfSandsGame : BaseGame() {
     }
 }
 
-// 6. ASPHALT NITRO
-class AsphaltNitroGame : BaseGame() {
-    private var cx = 0f; private var off = 0f; private var nitro = 60f; private var spT = 0.7f; private var nT = 1.8f; private var acc = 0f
-    private data class Car(var x: Float, var y: Float, val c: Int)
-    private val cars = mutableListOf<Car>(); private val cans = mutableListOf<Pair<Float, Float>>()
-    private val pRoad = Paint().apply { color = Color.parseColor("#181A28") }
-    private val pMe = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#00F0FF") }
-    private val pNit = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#00FF88") }
-    private val pCar = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    override fun reset() { resetBase(); cx = width * 0.5f; nitro = 60f; cars.clear(); cans.clear() }
-    override fun update(dt: Float) {
-        if (isGameOver || width <= 0f) return
-        val rl = width * 0.1f; val rr = width * 0.9f
-      
