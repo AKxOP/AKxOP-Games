@@ -4,7 +4,6 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
-import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -40,7 +39,6 @@ class GameActivity : AppCompatActivity() {
         gameTitle = meta?.title ?: "AKxOP Game"
         store.recordPlayed(gameId)
 
-        // Root 70/30 vertical split layout
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#0D0F1A"))
@@ -50,7 +48,6 @@ class GameActivity : AppCompatActivity() {
             )
         }
 
-        // Top 70%: Game Container + Floating HUD
         val topContainer = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -67,7 +64,6 @@ class GameActivity : AppCompatActivity() {
         }
         topContainer.addView(gameEngine)
 
-        // Top HUD bar (Title | Score | Best)
         val hud = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setBackgroundColor(Color.parseColor("#AA0D0F1A"))
@@ -112,7 +108,6 @@ class GameActivity : AppCompatActivity() {
         hud.addView(bestText)
         topContainer.addView(hud)
 
-        // Bottom 30%: Neon Gamepad
         gamepadView = GamepadView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -159,6 +154,7 @@ class GameActivity : AppCompatActivity() {
         gamepadView.onButtonDown = { btn -> game.onButtonDown(btn) }
         gamepadView.onButtonUp = { btn -> game.onButtonUp(btn) }
         gamepadView.onPauseClick = { showPauseDialog() }
+        gamepadView.onHomeClick = { finish() }
 
         gameEngine.setGame(game)
     }
