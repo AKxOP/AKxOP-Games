@@ -22,6 +22,7 @@ class GamepadView @JvmOverloads constructor(
     var onButtonDown: ((GameButton) -> Unit)? = null
     var onButtonUp: ((GameButton) -> Unit)? = null
     var onPauseClick: (() -> Unit)? = null
+    var onHomeClick: (() -> Unit)? = null
 
     var hapticsEnabled: Boolean = true
     var leftHanded: Boolean = false
@@ -39,6 +40,7 @@ class GamepadView @JvmOverloads constructor(
     private var btnBCenter = Pair(0f, 0f)
     private var actionRadius = 0f
     private val pauseRect = RectF()
+    private val homeRect = RectF()
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#111322")
@@ -76,9 +78,9 @@ class GamepadView @JvmOverloads constructor(
         val wf = w.toFloat()
         val hf = h.toFloat()
 
-        val dpadCenterX = if (leftHanded) wf * 0.74f else wf * 0.26f
-        val dpadCenterY = hf * 0.54f
-        val unit = min(wf * 0.12f, hf * 0.25f)
+        val dpadCenterX = if (leftHanded) wf * 0.76f else wf * 0.24f
+        val dpadCenterY = hf * 0.56f
+        val unit = min(wf * 0.115f, hf * 0.24f)
 
         dpadRects[GameButton.UP] = RectF(
             dpadCenterX - unit * 0.6f, dpadCenterY - unit * 1.75f,
@@ -97,27 +99,29 @@ class GamepadView @JvmOverloads constructor(
             dpadCenterX + unit * 1.75f, dpadCenterY + unit * 0.6f
         )
 
-        val actionCenterX = if (leftHanded) wf * 0.26f else wf * 0.74f
+        val actionCenterX = if (leftHanded) wf * 0.24f else wf * 0.76f
         actionRadius = min(wf * 0.095f, hf * 0.22f)
-        btnBCenter = Pair(actionCenterX - actionRadius * 1.05f, hf * 0.62f)
-        btnACenter = Pair(actionCenterX + actionRadius * 1.05f, hf * 0.44f)
+        btnBCenter = Pair(actionCenterX - actionRadius * 1.05f, hf * 0.64f)
+        btnACenter = Pair(actionCenterX + actionRadius * 1.05f, hf * 0.46f)
 
-        val pauseW = wf * 0.16f
-        val pauseH = hf * 0.18f
+        val pillW = wf * 0.16f
+        val pillH = hf * 0.17f
+        val gap = wf * 0.02f
+        homeRect.set(
+            wf * 0.5f - pillW - gap / 2f, hf * 0.09f,
+            wf * 0.5f - gap / 2f, hf * 0.09f + pillH
+        )
         pauseRect.set(
-            wf * 0.5f - pauseW / 2f, hf * 0.10f,
-            wf * 0.5f + pauseW / 2f, hf * 0.10f + pauseH
+            wf * 0.5f + gap / 2f, hf * 0.09f,
+            wf * 0.5f + pillW + gap / 2f, hf * 0.09f + pillH
         )
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
-
-        // Top neon divider line
         canvas.drawLine(0f, 2f, width.toFloat(), 2f, activeCyanPaint)
 
-        // D-Pad buttons
         val arrows = mapOf(
             GameButton.UP to "▲",
             GameButton.DOWN to "▼",
@@ -138,7 +142,6 @@ class GamepadView @JvmOverloads constructor(
             )
         }
 
-        // Action Button B
         val bPressed = pressedSet.contains(GameButton.B)
         btnBPaint.alpha = if (bPressed) 255 else 185
         canvas.drawCircle(btnBCenter.first, btnBCenter.second, actionRadius, btnBPaint)
@@ -147,20 +150,28 @@ class GamepadView @JvmOverloads constructor(
         textPaint.textSize = actionRadius * 0.85f
         canvas.drawText("B", btnBCenter.first, btnBCenter.second + textPaint.textSize * 0.35f, textPaint)
 
-        // Action Button A
         val aPressed = pressedSet.contains(GameButton.A)
         btnAPaint.alpha = if (aPressed) 255 else 185
         canvas.drawCircle(btnACenter.first, btnACenter.second, actionRadius, btnAPaint)
         canvas.drawCircle(btnACenter.first, btnACenter.second, actionRadius, padStrokePaint)
         canvas.drawText("A", btnACenter.first, btnACenter.second + textPaint.textSize * 0.35f, textPaint)
 
-        // Pause / Menu Pill
+        canvas.drawRoundRect(homeRect, 30f, 30f, padPaint)
+        canvas.drawRoundRect(homeRect, 30f, 30f, padStrokePaint)
+        textPaint.textSize = homeRect.height() * 0.44f
+        textPaint.color = Color.parseColor("#FF2E93")
+        canvas.drawText(
+            "◀ HOME",
+            homeRect.centerX(),
+            homeRect.centerY() + textPaint.textSize * 0.35f,
+            textPaint
+        )
+
         canvas.drawRoundRect(pauseRect, 30f, 30f, padPaint)
         canvas.drawRoundRect(pauseRect, 30f, 30f, padStrokePaint)
-        textPaint.textSize = pauseRect.height() * 0.45f
-        textPaint.color = Color.parseColor("#A5B4FC")
+        textPaint.color = Color.parseColor("#00F0FF")
         canvas.drawText(
-            "PAUSE",
+            "⏸ PAUSE",
             pauseRect.centerX(),
             pauseRect.centerY() + textPaint.textSize * 0.35f,
             textPaint
@@ -175,6 +186,11 @@ class GamepadView @JvmOverloads constructor(
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val x = event.getX(actionIndex)
                 val y = event.getY(actionIndex)
+                if (homeRect.contains(x, y)) {
+                    vibrateTick()
+                    onHomeClick?.invoke()
+                    return true
+                }
                 if (pauseRect.contains(x, y)) {
                     vibrateTick()
                     onPauseClick?.invoke()
