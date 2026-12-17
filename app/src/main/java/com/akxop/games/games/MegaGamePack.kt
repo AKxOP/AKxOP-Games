@@ -182,7 +182,7 @@ class NokiaBounceGame : BaseGame() {
     }
 }
 
-// 4. SPACE IMPACT (Nokia Horizontal Shooter)
+// 4. SPACE IMPACT
 class SpaceImpactGame : BaseGame() {
     private var sx = 0f; private var sy = 0f; private var lives = 3; private var fCd = 0f; private var mCd = 0f; private var spT = 0.8f
     private data class Shot(var x: Float, var y: Float, val big: Boolean)
@@ -224,7 +224,7 @@ class SpaceImpactGame : BaseGame() {
     }
 }
 
-// 5. PRINCE OF SANDS (Adventure)
+// 5. PRINCE OF SANDS
 class PrinceOfSandsGame : BaseGame() {
     private var gy = 0f; private var py = 0f; private var pvy = 0f; private var onG = true; private var slash = 0f; private var hp = 3; private var inv = 0f; private var spT = 1f; private var gT = 1.4f
     private data class Haz(var x: Float, val guard: Boolean)
@@ -271,7 +271,7 @@ class PrinceOfSandsGame : BaseGame() {
     }
 }
 
-// 6. ASPHALT NITRO (Racing)
+// 6. ASPHALT NITRO
 class AsphaltNitroGame : BaseGame() {
     private var cx = 0f; private var off = 0f; private var nitro = 60f; private var spT = 0.7f; private var nT = 1.8f; private var acc = 0f
     private data class Car(var x: Float, var y: Float, val c: Int)
@@ -284,4 +284,5 @@ class AsphaltNitroGame : BaseGame() {
     override fun reset() { resetBase(); cx = width * 0.5f; nitro = 60f; cars.clear(); cans.clear() }
     override fun update(dt: Float) {
         if (isGameOver || width <= 0f) return
-        val
+        val rl = width * 0.1f; val rr = width * 0.9f
+      
